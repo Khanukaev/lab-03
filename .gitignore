@@ -1,0 +1,29 @@
+# Байт-код, оптимизированные файлы и DLL
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Файлы и окружения
+venv/
+.venv
+*.env
+
+# Артефакты сборки и упаковки
+build/
+dist/
+*.egg-info/
+
+# Инструменты и покрытия
+.coverage
+*.py,cover
+.cache/
+
+# IDE и системные файлы
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints/
