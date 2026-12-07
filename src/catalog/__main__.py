@@ -7,9 +7,13 @@ room = Classroom(
     category="lecture",
     year=1990,
     capacity=320,
-    has_projector="true",
+    has_projector=True,
 )
 
 catalog = Catalog()
 catalog.add(room)
-print(catalog.len())
+print(len(catalog))
+catalog.save("rooms.json")
+restored = Catalog()
+restored.load("rooms.json")
+print(restored.get("iownf").title)

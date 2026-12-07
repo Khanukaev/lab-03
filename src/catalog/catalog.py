@@ -1,4 +1,13 @@
-from .errors import DuplicateIdError, NotFoundClassroomError
+import json
+from dataclasses import asdict
+
+from .errors import (
+    CorruptedFileError,
+    DuplicateIdError,
+    InvalidClassroomError,
+    NotFoundClassroomError,
+    WrongFormatError,
+)
 from .models import Classroom
 
 
@@ -44,3 +53,46 @@ class Catalog:
 
     def __contains__(self, classroom_id) -> bool:
         return classroom_id in self.rooms
+
+    def save(self, path: str) -> None:
+        rooms = []
+        for room in self:
+            rooms.append(asdict(room))
+
+        data = {
+            "format_version": 1,
+            "rooms": rooms,
+        }
+
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(data, file, ensure_ascii=False, indent=2)
+
+    def load(self, path: str) -> None:
+        try:
+            with open(path, encoding="utf-8") as file:
+                data = json.load(file)
+        except (json.JSONDecodeError, UnicodeDecodeError) as error:
+            raise CorruptedFileError() from error
+
+        if not isinstance(data, dict):
+            raise CorruptedFileError()
+
+        version = data.get("format_version")
+        if type(version) is not int:
+            raise CorruptedFileError()
+        if version != 1:
+            raise WrongFormatError()
+
+        rooms = data.get("rooms")
+        if not isinstance(rooms, list):
+            raise CorruptedFileError()
+
+        temporary_catalog = Catalog()
+        try:
+            for room_data in rooms:
+                room = Classroom(**room_data)
+                temporary_catalog.add(room)
+        except (TypeError, InvalidClassroomError, DuplicateIdError) as error:
+            raise CorruptedFileError() from error
+
+        self.rooms = temporary_catalog.rooms
